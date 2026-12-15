@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "paperplan": { "command": "npx", "args": ["-y", "paperplan@latest", "mcp"] }
+  }
+}

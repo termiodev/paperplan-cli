@@ -98,3 +98,10 @@ test("plugin recommendation adds the marketplace and enables the plugin once", a
   assert.deepEqual(s.permissions, { allow: ["Bash(ls)"] });
   assert.equal(addPluginRecommendation(first.settings).changed, false);
 });
+
+test("the Cursor rule and the skill carry the same instruction init writes", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { AGENT_RULE } = await import("../src/init.ts");
+  assert.ok(readFileSync(new URL("../rules/paperplan.mdc", import.meta.url), "utf8").includes(AGENT_RULE));
+  assert.ok(readFileSync(new URL("../skills/plan-review/SKILL.md", import.meta.url), "utf8").includes(AGENT_RULE));
+});

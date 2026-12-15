@@ -42,6 +42,12 @@ npx paperplan init     # set up the agents in this project
 | `paperplan logout` | Removes the token from this machine |
 | `paperplan wait` | The hook command Claude Code runs; reads the hook JSON on stdin |
 
+## Cursor
+
+Install the plugin from [cursor.directory](https://cursor.directory), or run `npx paperplan init --cursor` in your project. Either way Cursor gets the paperplan MCP server (`.mcp.json`) and an always-on rule (`rules/paperplan.mdc`) telling the agent to submit its plan and wait for approval. Run `npx paperplan login` once on the machine.
+
+The same instruction ships as a portable skill in `skills/plan-review/`, for agents that load Agent Skills.
+
 ## Any MCP agent
 
 ```json
