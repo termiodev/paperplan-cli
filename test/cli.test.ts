@@ -33,6 +33,7 @@ test("allow output matches the Claude Code PermissionRequest format", () => {
   assert.equal(out.hookSpecificOutput.decision.behavior, "allow");
   // ExitPlanMode ignores an allow without updatedInput
   assert.deepEqual(out.hookSpecificOutput.decision.updatedInput, { plan: "# Add rate limits" });
+  assert.equal(out.hookSpecificOutput.decision.updatedPermissions[0].mode, "default");
 });
 
 test("deny output carries reviewer feedback and line comments", () => {

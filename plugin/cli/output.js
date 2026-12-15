@@ -1,11 +1,16 @@
 // Builds the JSON that Claude Code reads from a PermissionRequest hook.
 // ExitPlanMode needs user interaction, so Claude Code ignores a bare "allow" for it:
-// the decision must carry updatedInput. We pass the plan back unchanged.
+// the decision must carry updatedInput. We pass the plan back unchanged, and leave
+// plan mode for the default mode, so Claude still asks before edits as usual.
 export function claudeAllow(toolInput = {}) {
     return JSON.stringify({
         hookSpecificOutput: {
             hookEventName: "PermissionRequest",
-            decision: { behavior: "allow", updatedInput: toolInput },
+            decision: {
+                behavior: "allow",
+                updatedInput: toolInput,
+                updatedPermissions: [{ type: "setMode", mode: "default", destination: "session" }],
+            },
         },
     });
 }
