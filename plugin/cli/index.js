@@ -51,7 +51,7 @@ async function main() {
             return;
         case "--version":
         case "-v":
-            console.log("0.3.0");
+            console.log("0.3.1");
             return;
         default:
             console.error(`Unknown command: ${cmd}\n\n${HELP}`);

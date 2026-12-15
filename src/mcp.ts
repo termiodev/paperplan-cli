@@ -14,7 +14,7 @@ import { feedbackMessage } from "./output.ts";
 // (default 45) and tells the agent to call check_review again while the review is pending.
 
 const PROTOCOL = "2025-06-18";
-const VERSION = "0.3.0";
+const VERSION = "0.3.1";
 const sessionId = `mcp-${randomUUID()}`;
 let clientName = "mcp";
 
