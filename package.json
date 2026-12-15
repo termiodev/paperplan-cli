@@ -1,6 +1,6 @@
 {
   "name": "paperplan",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Send your coding agent's plans to your team for approval. Works with Claude Code, Cursor, Codex and any MCP agent. Approve from your phone, Slack, email, Jira or the web.",
   "license": "MIT",
   "type": "module",

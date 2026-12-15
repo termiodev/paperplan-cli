@@ -10,7 +10,7 @@ type HookInput = {
   cwd?: string;
   hook_event_name?: string;
   tool_name?: string;
-  tool_input?: { plan?: string; planFilePath?: string };
+  tool_input?: { plan?: string; planFilePath?: string; [key: string]: unknown };
 };
 
 type Created = { id: string; version: number; url: string };
@@ -112,7 +112,7 @@ export async function wait(): Promise<void> {
     if (res.status === "superseded") return;
     if (res.status === "approved") {
       log(`approved${res.reviewer ? ` by ${res.reviewer}` : ""}.`);
-      process.stdout.write(claudeAllow() + "\n");
+      process.stdout.write(claudeAllow(input.tool_input ?? {}) + "\n");
       return;
     }
     if (res.status === "changes_requested") {

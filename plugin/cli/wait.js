@@ -98,7 +98,7 @@ export async function wait() {
             return;
         if (res.status === "approved") {
             log(`approved${res.reviewer ? ` by ${res.reviewer}` : ""}.`);
-            process.stdout.write(claudeAllow() + "\n");
+            process.stdout.write(claudeAllow(input.tool_input ?? {}) + "\n");
             return;
         }
         if (res.status === "changes_requested") {

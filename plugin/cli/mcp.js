@@ -12,7 +12,7 @@ import { feedbackMessage } from "./output.js";
 // MCP clients time out long tool calls, so each call waits at most PAPERPLAN_MCP_WAIT seconds
 // (default 45) and tells the agent to call check_review again while the review is pending.
 const PROTOCOL = "2025-06-18";
-const VERSION = "0.3.1";
+const VERSION = "0.3.2";
 const sessionId = `mcp-${randomUUID()}`;
 let clientName = "mcp";
 const TOOLS = [

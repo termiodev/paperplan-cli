@@ -4,11 +4,13 @@ export type Decision =
   | { status: "approved"; reviewer?: string; message?: string | null }
   | { status: "changes_requested"; reviewer?: string; message?: string | null; comments?: Array<{ line: number | null; body: string; author?: string }> };
 
-export function claudeAllow(): string {
+// ExitPlanMode needs user interaction, so Claude Code ignores a bare "allow" for it:
+// the decision must carry updatedInput. We pass the plan back unchanged.
+export function claudeAllow(toolInput: Record<string, unknown> = {}): string {
   return JSON.stringify({
     hookSpecificOutput: {
       hookEventName: "PermissionRequest",
-      decision: { behavior: "allow" },
+      decision: { behavior: "allow", updatedInput: toolInput },
     },
   });
 }

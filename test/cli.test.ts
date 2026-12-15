@@ -28,9 +28,11 @@ test("parseRemote handles ssh and https remotes", () => {
 });
 
 test("allow output matches the Claude Code PermissionRequest format", () => {
-  const out = JSON.parse(claudeAllow());
+  const out = JSON.parse(claudeAllow({ plan: "# Add rate limits" }));
   assert.equal(out.hookSpecificOutput.hookEventName, "PermissionRequest");
   assert.equal(out.hookSpecificOutput.decision.behavior, "allow");
+  // ExitPlanMode ignores an allow without updatedInput
+  assert.deepEqual(out.hookSpecificOutput.decision.updatedInput, { plan: "# Add rate limits" });
 });
 
 test("deny output carries reviewer feedback and line comments", () => {
