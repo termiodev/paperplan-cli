@@ -1,0 +1,40 @@
+{
+  "manifest_version": "0.3",
+  "name": "paperplan",
+  "display_name": "paperplan",
+  "version": "0.3.0",
+  "description": "Send your coding agent's plan to your team for approval and wait for their decision.",
+  "long_description": "paperplan gives any MCP agent a review step. The agent calls submit_plan with its implementation plan, your team reviews it in Slack, email or the web, and check_review returns the decision with any comments. Requested changes come back as feedback so the agent can revise and submit again.",
+  "author": { "name": "paperplan", "email": "hello@paperplan.ai", "url": "https://paperplan.ai" },
+  "homepage": "https://paperplan.ai",
+  "documentation": "https://paperplan.ai/docs",
+  "support": "https://paperplan.ai/support",
+  "repository": { "type": "git", "url": "https://github.com/termiodev/paperplan-cli" },
+  "license": "MIT",
+  "icon": "icon.png",
+  "keywords": ["plan review", "approval", "coding agent", "team", "slack"],
+  "privacy_policies": ["https://paperplan.ai/privacy"],
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/server/index.js", "mcp"],
+      "env": { "PAPERPLAN_TOKEN": "${user_config.token}" }
+    }
+  },
+  "tools": [
+    { "name": "submit_plan", "description": "Send an implementation plan to your team for review before changing code." },
+    { "name": "check_review", "description": "Wait for the team's decision on a submitted plan." }
+  ],
+  "user_config": {
+    "token": {
+      "type": "string",
+      "title": "paperplan token",
+      "description": "Optional. Leave empty if you ran `npx paperplan login` on this machine.",
+      "sensitive": true,
+      "required": false
+    }
+  },
+  "compatibility": { "runtimes": { "node": ">=20.0.0" } }
+}

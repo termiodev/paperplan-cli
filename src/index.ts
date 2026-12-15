@@ -1,0 +1,69 @@
+#!/usr/bin/env node
+import { login, status, logout, hint } from "./login.ts";
+import { init } from "./init.ts";
+import { wait } from "./wait.ts";
+import { mcp } from "./mcp.ts";
+
+const HELP = `paperplan: send your coding agent's plans to your team for approval
+
+Usage:
+  paperplan login [--server URL]   Connect this machine to your paperplan account
+      --start / --finish            Print the link and exit, then wait in a second step
+  paperplan init [options]         Set up plan review for the agents on this machine
+      --claude --cursor --codex     Only these agents (default: detect)
+      --all                         Claude Code, Cursor and Codex
+      --global                      Claude Code hook for every project
+      --plugin                      Recommend the Claude Code plugin to everyone on this project
+  paperplan mcp                    Run the MCP server (submit_plan, check_review) for Cursor, Codex and others
+  paperplan status                 Show who you're logged in as
+  paperplan logout                 Remove the token from this machine
+  paperplan wait                   The hook command Claude Code runs (reads JSON on stdin)
+  paperplan hint                   Session-start notes for the Claude Code plugin
+
+Docs: https://paperplan.ai/docs`;
+
+async function main() {
+  const [cmd, ...rest] = process.argv.slice(2);
+  const flag = (name: string) => rest.includes(name);
+  const value = (name: string) => {
+    const i = rest.indexOf(name);
+    return i >= 0 ? rest[i + 1] : undefined;
+  };
+  switch (cmd) {
+    case "login":
+      return login(value("--server"), flag("--start") ? "start" : flag("--finish") ? "finish" : "both");
+    case "init":
+      return init({ global: flag("--global"), claude: flag("--claude"), cursor: flag("--cursor"), codex: flag("--codex"), all: flag("--all"), plugin: flag("--plugin") });
+    case "mcp":
+      return mcp();
+    case "status":
+    case "whoami":
+      return status();
+    case "logout":
+      return logout();
+    case "wait":
+      return wait();
+    case "hint":
+      return hint();
+    case undefined:
+    case "help":
+    case "--help":
+    case "-h":
+      console.log(HELP);
+      return;
+    case "--version":
+    case "-v":
+      console.log("0.3.0");
+      return;
+    default:
+      console.error(`Unknown command: ${cmd}\n\n${HELP}`);
+      process.exitCode = 1;
+  }
+}
+
+main().catch((err) => {
+  // The hook must never fail loudly; other commands print the error.
+  if (process.argv[2] === "wait" || process.argv[2] === "mcp" || process.argv[2] === "hint") return;
+  console.error(`paperplan: ${err instanceof Error ? err.message : String(err)}`);
+  process.exitCode = 1;
+});

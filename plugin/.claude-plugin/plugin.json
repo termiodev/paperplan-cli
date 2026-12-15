@@ -1,0 +1,17 @@
+{
+  "name": "paperplan",
+  "displayName": "paperplan",
+  "version": "0.3.0",
+  "description": "Send each plan from plan mode to your team in Slack, email or the web. Claude waits until a teammate approves, and requested changes come back as feedback.",
+  "author": { "name": "paperplan", "email": "hello@paperplan.ai", "url": "https://paperplan.ai" },
+  "homepage": "https://paperplan.ai/docs",
+  "repository": "https://github.com/termiodev/paperplan-cli",
+  "license": "MIT",
+  "keywords": ["plan-mode", "plan-review", "approval", "team", "slack", "code-review"],
+  "icon": "./icon.png",
+  "documentationUrl": "https://paperplan.ai/docs",
+  "supportUrl": "https://paperplan.ai/support",
+  "privacyPolicyUrl": "https://paperplan.ai/privacy",
+  "termsOfServiceUrl": "https://paperplan.ai/terms",
+  "network": { "hosts": ["paperplan.ai"] }
+}

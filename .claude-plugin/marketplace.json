@@ -1,0 +1,15 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "paperplan",
+  "description": "Plan review for coding agents: send Claude Code's plans to your team and continue when someone approves.",
+  "owner": { "name": "paperplan", "email": "hello@paperplan.ai", "url": "https://paperplan.ai" },
+  "plugins": [
+    {
+      "name": "paperplan",
+      "source": "./plugin",
+      "description": "Send each plan from plan mode to your team in Slack, email or the web. Claude waits until a teammate approves, and requested changes come back as feedback.",
+      "category": "productivity",
+      "tags": ["plan-mode", "code-review", "approval", "team", "slack", "hooks"]
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "name": "paperplan",
+  "version": "0.3.0",
+  "description": "Send your coding agent's plans to your team for approval. Works with Claude Code, Cursor, Codex and any MCP agent. Approve from your phone, Slack, email, Jira or the web.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "paperplan": "dist/index.js"
+  },
+  "files": [
+    "LICENSE",
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "claude-code",
+    "codex",
+    "ai-agents",
+    "plan-review",
+    "hooks"
+  ],
+  "homepage": "https://paperplan.ai",
+  "scripts": {
+    "build": "tsc -p tsconfig.json && chmod +x dist/index.js && rm -rf plugin/cli && mkdir -p plugin/cli && cp dist/*.js plugin/cli/ && printf '{\"type\":\"module\"}\\n' > plugin/cli/package.json",
+    "test": "node --test test/*.test.ts",
+    "build:mcpb": "npm run build && rm -rf mcpb/server && mkdir -p mcpb/server && cp plugin/cli/* mcpb/server/ && cp plugin/icon.png mcpb/icon.png && cd mcpb && npx @anthropic-ai/mcpb pack . ../paperplan.mcpb"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.8.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/termiodev/paperplan-cli.git"
+  },
+  "bugs": {
+    "url": "https://github.com/termiodev/paperplan-cli/issues"
+  },
+  "mcpName": "io.github.termiodev/paperplan"
+}

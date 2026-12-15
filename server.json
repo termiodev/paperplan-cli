@@ -1,0 +1,25 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.termiodev/paperplan",
+  "description": "Send your coding agent's plan to your team for approval and wait for their decision.",
+  "repository": { "url": "https://github.com/termiodev/paperplan-cli", "source": "github" },
+  "websiteUrl": "https://paperplan.ai",
+  "version": "0.3.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "paperplan",
+      "version": "0.3.0",
+      "packageArguments": [{ "type": "positional", "value": "mcp" }],
+      "transport": { "type": "stdio" },
+      "environmentVariables": [
+        {
+          "name": "PAPERPLAN_TOKEN",
+          "description": "Optional. A paperplan token. Without it the server uses the login saved by `npx paperplan login`.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
