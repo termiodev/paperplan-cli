@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { readStdin } from "./stdin.js";
-import { clearWaiting, saveWaiting } from "./terminal.js";
+import { clearWaiting, saveWaiting, teamTipAfterApproval } from "./terminal.js";
 import { api, ApiError } from "./api.js";
 import { readConfig } from "./config.js";
 import { gitInfo } from "./git.js";
@@ -106,6 +106,8 @@ export async function wait() {
     }
     const done = () => clearWaiting(session);
     log(`plan sent for review: ${created.url}${clean.count ? ` (${clean.count} secret-looking values removed)` : ""}`);
+    if (created.solo && created.share_url)
+        log(`no one else is on your team yet. Send this link to whoever should review it, no account needed: ${created.share_url}`);
     let failures = 0;
     while (true) {
         let res;
@@ -138,6 +140,7 @@ export async function wait() {
         if (res.status === "approved") {
             log(`approved${res.reviewer ? ` by ${res.reviewer}` : ""}.`);
             keep({ status: "approved", reviewer: res.reviewer ?? null, message: res.message ?? null });
+            teamTipAfterApproval(git.root);
             done();
             process.stdout.write(claudeAllow(input.tool_input ?? {}) + "\n");
             return;

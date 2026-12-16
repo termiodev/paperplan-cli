@@ -60,6 +60,10 @@ The same instruction ships as a portable skill in `skills/plan-review/`, for age
 
 The agent calls `submit_plan` with its plan, then `check_review` until the team decides. Run `npx paperplan login` on the machine first, or set `PAPERPLAN_TOKEN`.
 
+## No team yet?
+
+Every plan has a review link. Send it to whoever should look at the plan: they can approve or ask for changes without an account. To bring a whole team in, run `/paperplan:setup-team` and commit `.claude/settings.json`; everyone who opens the repo in Claude Code is offered the plugin. Teams working on a public GitHub repository get the Team plan for free.
+
 ## Approving at the keyboard
 
 Claude Code shows its own approval prompt while paperplan waits. If you answer it there first, the plugin records that in paperplan (approved or not approved in the terminal, by you) and the plan leaves the inbox. A team can require a teammate's approval instead, in Settings: then Claude can't edit files until a teammate approves the plan in paperplan.

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { readStdin } from "./stdin.ts";
-import { clearWaiting, saveWaiting } from "./terminal.ts";
+import { clearWaiting, saveWaiting, teamTipAfterApproval } from "./terminal.ts";
 import { api, ApiError } from "./api.ts";
 import { readConfig } from "./config.ts";
 import { gitInfo } from "./git.ts";
@@ -16,7 +16,7 @@ type HookInput = {
   tool_input?: { plan?: string; planFilePath?: string; [key: string]: unknown };
 };
 
-type Created = { id: string; version: number; url: string; terminal_approval?: boolean };
+type Created = { id: string; version: number; url: string; terminal_approval?: boolean; share_url?: string; solo?: boolean };
 type DecisionResponse =
   | { status: "pending" }
   | { status: "approved"; reviewer?: string; message?: string | null }
@@ -121,6 +121,7 @@ export async function wait(): Promise<void> {
   }
   const done = () => clearWaiting(session);
   log(`plan sent for review: ${created.url}${clean.count ? ` (${clean.count} secret-looking values removed)` : ""}`);
+  if (created.solo && created.share_url) log(`no one else is on your team yet. Send this link to whoever should review it, no account needed: ${created.share_url}`);
 
   let failures = 0;
   while (true) {
@@ -152,6 +153,7 @@ export async function wait(): Promise<void> {
     if (res.status === "approved") {
       log(`approved${res.reviewer ? ` by ${res.reviewer}` : ""}.`);
       keep({ status: "approved", reviewer: res.reviewer ?? null, message: res.message ?? null });
+      teamTipAfterApproval(git.root);
       done();
       process.stdout.write(claudeAllow(input.tool_input ?? {}) + "\n");
       return;

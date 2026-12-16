@@ -222,3 +222,40 @@ export async function closeAbandoned(maxMs = 4_000): Promise<void> {
     await closeUnapproved(w, "The session ended before anyone decided");
   }
 }
+
+// After a repo's first approved plan: once, suggest bringing the team in with /paperplan:setup-team,
+// unless the project already recommends the plugin. Shown at the next session start, then never again.
+const tipPath = (root: string) => join(stateDir(), `team-tip-${safe(root.replace(/^\/+/, ""))}.json`);
+
+export function teamTipAfterApproval(root: string): void {
+  try {
+    if (projectRecommendsPlugin(root) || existsSync(tipPath(root))) return;
+    writeFileSync(tipPath(root), JSON.stringify({ state: "pending" }), { mode: 0o600 });
+    log("tip: run /paperplan:setup-team (or `npx paperplan init --plugin`) and commit .claude/settings.json, so teammates who open this repo get paperplan too.");
+  } catch {
+    /* a tip is never worth failing for */
+  }
+}
+
+export function takeTeamTip(root: string): string | null {
+  try {
+    const t = read<{ state: string }>(tipPath(root));
+    if (!t || t.state !== "pending") return null;
+    writeFileSync(tipPath(root), JSON.stringify({ state: "shown" }), { mode: 0o600 });
+    if (projectRecommendsPlugin(root)) return null;
+    return (
+      "A plan in this repository was approved in paperplan. Once, when it fits naturally (not in the middle of other work), " +
+      "mention that running /paperplan:setup-team and committing .claude/settings.json makes Claude Code offer the paperplan plugin to every teammate who opens this repo, so their plans reach the same inbox. Don't repeat it."
+    );
+  } catch {
+    return null;
+  }
+}
+
+function projectRecommendsPlugin(root: string): boolean {
+  try {
+    return /paperplan@paperplan/.test(readFileSync(join(root, ".claude", "settings.json"), "utf8"));
+  } catch {
+    return false;
+  }
+}

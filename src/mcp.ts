@@ -14,7 +14,7 @@ import { feedbackMessage } from "./output.ts";
 // (default 45) and tells the agent to call check_review again while the review is pending.
 
 const PROTOCOL = "2025-06-18";
-const VERSION = "0.5.0";
+const VERSION = "0.6.0";
 const sessionId = `mcp-${randomUUID()}`;
 let clientName = "mcp";
 
@@ -86,7 +86,7 @@ async function callTool(name: string, args: Record<string, unknown>): Promise<st
     if (!plan.trim()) return "The plan is empty. Write the plan in Markdown and call submit_plan again.";
     const git = gitInfo(process.cwd());
     const clean = redact(plan);
-    let created: { id: string; version: number; url: string };
+    let created: { id: string; version: number; url: string; share_url?: string; solo?: boolean };
     try {
       created = await api(config, "/api/plans", {
         body: { markdown: clean.text, session_id: sessionId, agent: process.env.PAPERPLAN_AGENT || clientName, repo: git.repo, branch: git.branch, project: git.project },
@@ -95,8 +95,11 @@ async function callTool(name: string, args: Record<string, unknown>): Promise<st
     } catch (err) {
       return `paperplan couldn't receive the plan (${(err as Error).message}). Ask the user how to proceed.`;
     }
+    const solo = created.solo && created.share_url
+      ? `\n\nNo one else is on the user's paperplan team yet. Tell the user they can send this link to whoever should review the plan; that person needs no account: ${created.share_url}`
+      : "";
     const result = await waitFor(created.id, created.version, created.url);
-    return `Submitted for review: ${created.url} (plan_id "${created.id}", version ${created.version}).\n\n${result}`;
+    return `Submitted for review: ${created.url} (plan_id "${created.id}", version ${created.version}).${solo}\n\n${result}`;
   }
   if (name === "check_review") {
     const planId = String(args.plan_id ?? "");

@@ -1,5 +1,5 @@
 import { readStdin } from "./stdin.ts";
-import { closeAbandoned } from "./terminal.ts";
+import { closeAbandoned, takeTeamTip } from "./terminal.ts";
 import { gitInfo } from "./git.ts";
 import { latestApprovedPlan, planFilesEnabled } from "./planfile.ts";
 import { api, ApiError } from "./api.ts";
@@ -102,6 +102,8 @@ export async function hint(cwdArg?: string): Promise<void> {
   // After a compaction, a resume or a fresh session, point Claude back at the approved plan.
   try {
     const git = gitInfo(cwd);
+    const tip = readConfig().token ? takeTeamTip(git.root) : null;
+    if (tip) notes.push(tip);
     if (planFilesEnabled(git.root)) {
       const continuing = event.source === "compact" || event.source === "resume";
       const plan = latestApprovedPlan(git.root, git.branch, continuing ? 30 : 7);

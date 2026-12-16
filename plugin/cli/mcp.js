@@ -12,7 +12,7 @@ import { feedbackMessage } from "./output.js";
 // MCP clients time out long tool calls, so each call waits at most PAPERPLAN_MCP_WAIT seconds
 // (default 45) and tells the agent to call check_review again while the review is pending.
 const PROTOCOL = "2025-06-18";
-const VERSION = "0.5.0";
+const VERSION = "0.6.0";
 const sessionId = `mcp-${randomUUID()}`;
 let clientName = "mcp";
 const TOOLS = [
@@ -89,8 +89,11 @@ async function callTool(name, args) {
         catch (err) {
             return `paperplan couldn't receive the plan (${err.message}). Ask the user how to proceed.`;
         }
+        const solo = created.solo && created.share_url
+            ? `\n\nNo one else is on the user's paperplan team yet. Tell the user they can send this link to whoever should review the plan; that person needs no account: ${created.share_url}`
+            : "";
         const result = await waitFor(created.id, created.version, created.url);
-        return `Submitted for review: ${created.url} (plan_id "${created.id}", version ${created.version}).\n\n${result}`;
+        return `Submitted for review: ${created.url} (plan_id "${created.id}", version ${created.version}).${solo}\n\n${result}`;
     }
     if (name === "check_review") {
         const planId = String(args.plan_id ?? "");
