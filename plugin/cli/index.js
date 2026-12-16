@@ -3,6 +3,7 @@ import { login, status, logout, hint } from "./login.js";
 import { init } from "./init.js";
 import { wait } from "./wait.js";
 import { mcp } from "./mcp.js";
+import { record } from "./record.js";
 const HELP = `paperplan: send your coding agent's plans to your team for approval
 
 Usage:
@@ -18,6 +19,10 @@ Usage:
   paperplan logout                 Remove the token from this machine
   paperplan wait                   The hook command Claude Code runs (reads JSON on stdin)
   paperplan hint                   Session-start notes for the Claude Code plugin
+  paperplan record                 Keeps answers to Claude's questions for the plan file (hook)
+
+Plan files: each reviewed plan is kept in .paperplan/plans/ in your repo. Turn it off with
+PAPERPLAN_PLAN_FILES=off or {"planFiles": false} in .paperplan/config.json.
 
 Docs: https://paperplan.ai/docs`;
 async function main() {
@@ -43,6 +48,8 @@ async function main() {
             return wait();
         case "hint":
             return hint();
+        case "record":
+            return record();
         case undefined:
         case "help":
         case "--help":
@@ -51,7 +58,7 @@ async function main() {
             return;
         case "--version":
         case "-v":
-            console.log("0.3.2");
+            console.log("0.4.0");
             return;
         default:
             console.error(`Unknown command: ${cmd}\n\n${HELP}`);
@@ -60,7 +67,7 @@ async function main() {
 }
 main().catch((err) => {
     // The hook must never fail loudly; other commands print the error.
-    if (process.argv[2] === "wait" || process.argv[2] === "mcp" || process.argv[2] === "hint")
+    if (process.argv[2] === "wait" || process.argv[2] === "mcp" || process.argv[2] === "hint" || process.argv[2] === "record")
         return;
     console.error(`paperplan: ${err instanceof Error ? err.message : String(err)}`);
     process.exitCode = 1;

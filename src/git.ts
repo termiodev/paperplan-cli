@@ -20,7 +20,7 @@ function git(cwd: string, args: string[]): string | null {
   }
 }
 
-export function gitInfo(cwd: string): { repo: string | null; branch: string | null; project: string } {
+export function gitInfo(cwd: string): { repo: string | null; branch: string | null; project: string; root: string } {
   // symbolic-ref also works on a branch with no commits yet; rev-parse covers detached checkouts.
   const branch = git(cwd, ["symbolic-ref", "--short", "-q", "HEAD"]) ?? git(cwd, ["rev-parse", "--abbrev-ref", "HEAD"]);
   const remote = git(cwd, ["config", "--get", "remote.origin.url"]);
@@ -29,5 +29,6 @@ export function gitInfo(cwd: string): { repo: string | null; branch: string | nu
     repo: parseRemote(remote),
     branch: branch === "HEAD" ? null : branch,
     project: basename(top ?? cwd),
+    root: top ?? cwd,
   };
 }

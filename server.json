@@ -7,12 +7,12 @@
     "source": "github"
   },
   "websiteUrl": "https://paperplan.ai",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "paperplan",
-      "version": "0.3.2",
+      "version": "0.4.0",
       "packageArguments": [
         {
           "type": "positional",

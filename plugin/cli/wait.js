@@ -1,25 +1,13 @@
 import { readFileSync } from "node:fs";
+import { readStdin } from "./stdin.js";
 import { api, ApiError } from "./api.js";
 import { readConfig } from "./config.js";
 import { gitInfo } from "./git.js";
 import { redact } from "./redact.js";
 import { claudeAllow, claudeDeny } from "./output.js";
+import { planFilesEnabled, sessionAnswers, withAnswers, writePlanFile } from "./planfile.js";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const log = (msg) => process.stderr.write(`paperplan: ${msg}\n`);
-async function readStdin(timeoutMs = 5000) {
-    if (process.stdin.isTTY)
-        return "";
-    return await new Promise((resolve) => {
-        let data = "";
-        const timer = setTimeout(() => resolve(data), timeoutMs);
-        process.stdin.setEncoding("utf8");
-        process.stdin.on("data", (c) => (data += c));
-        process.stdin.on("end", () => {
-            clearTimeout(timer);
-            resolve(data);
-        });
-    });
-}
 // The hook handler. Any failure exits quietly with no output,
 // so Claude Code falls back to its normal approval prompt in the terminal.
 export async function wait() {
@@ -52,11 +40,34 @@ export async function wait() {
     const cwd = input.cwd || process.cwd();
     const git = gitInfo(cwd);
     const clean = redact(plan);
+    const files = planFilesEnabled(git.root);
+    // Answers given while planning go along with the plan, so reviewers see the why.
+    const markdown = files ? withAnswers(clean.text, sessionAnswers(git.root, input.session_id)) : clean.text;
+    const keep = (review) => {
+        if (!files)
+            return;
+        try {
+            const path = writePlanFile(git.root, {
+                id: created.id,
+                url: created.url,
+                version: created.version,
+                plan: clean.text,
+                branch: git.branch,
+                repo: git.repo,
+                sessionId: input.session_id,
+                review,
+            });
+            log(`plan saved to ${path}`);
+        }
+        catch (err) {
+            log(`could not save the plan file (${err.message}).`);
+        }
+    };
     let created;
     try {
         created = await api(config, "/api/plans", {
             body: {
-                markdown: clean.text,
+                markdown,
                 session_id: input.session_id ?? null,
                 agent: "claude-code",
                 repo: git.repo,
@@ -98,11 +109,13 @@ export async function wait() {
             return;
         if (res.status === "approved") {
             log(`approved${res.reviewer ? ` by ${res.reviewer}` : ""}.`);
+            keep({ status: "approved", reviewer: res.reviewer ?? null, message: res.message ?? null });
             process.stdout.write(claudeAllow(input.tool_input ?? {}) + "\n");
             return;
         }
         if (res.status === "changes_requested") {
             log(`changes requested${res.reviewer ? ` by ${res.reviewer}` : ""}. Sending the feedback to the agent.`);
+            keep({ status: "changes_requested", reviewer: res.reviewer ?? null, message: res.message ?? null, comments: res.comments ?? [] });
             process.stdout.write(claudeDeny(res, created.url) + "\n");
             return;
         }

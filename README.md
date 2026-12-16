@@ -60,9 +60,19 @@ The same instruction ships as a portable skill in `skills/plan-review/`, for age
 
 The agent calls `submit_plan` with its plan, then `check_review` until the team decides. Run `npx paperplan login` on the machine first, or set `PAPERPLAN_TOKEN`.
 
+## The plan stays in your repo
+
+When a plan is approved or changes are requested, the Claude Code plugin writes it to `.paperplan/plans/` as plain Markdown: the plan, who approved it and when, the review comments, and the answers you gave to Claude's questions while it planned. Commit it with the branch, read it with `git diff`, and hand it to a fresh session. After a compaction, or in a new session on the same branch, the plugin points Claude back to the approved plan.
+
+```
+.paperplan/plans/2026-12-16-add-rate-limits-1a2b3c4d.md
+```
+
+Turn it off with `PAPERPLAN_PLAN_FILES=off`, or `{"planFiles": false}` in `.paperplan/config.json`.
+
 ## What leaves your machine
 
-Only the plan text, the repository name, the branch and the project folder name. Values that look like API keys, tokens, private keys and database passwords are removed before sending. Your code is never uploaded.
+Only the plan text, your answers to Claude's questions while it planned, the repository name, the branch and the project folder name. Values that look like API keys, tokens, private keys and database passwords are removed before sending. Your code is never uploaded.
 
 ## Safe by default
 

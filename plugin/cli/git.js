@@ -29,5 +29,6 @@ export function gitInfo(cwd) {
         repo: parseRemote(remote),
         branch: branch === "HEAD" ? null : branch,
         project: basename(top ?? cwd),
+        root: top ?? cwd,
     };
 }

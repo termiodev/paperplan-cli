@@ -1,3 +1,6 @@
+import { readStdin } from "./stdin.js";
+import { gitInfo } from "./git.js";
+import { latestApprovedPlan, planFilesEnabled } from "./planfile.js";
 import { api, ApiError } from "./api.js";
 import { existsSync, readFileSync, rmSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -62,7 +65,15 @@ export async function login(server, mode = "both") {
     console.log("Next: run `paperplan init` inside a project to send its plans for review.");
 }
 // Printed into Claude Code's context at session start by the plugin. Silent when all is well.
-export function hint(cwd = process.cwd()) {
+export async function hint(cwdArg) {
+    let event = {};
+    try {
+        event = JSON.parse((await readStdin(1000)) || "{}");
+    }
+    catch {
+        /* no event */
+    }
+    const cwd = cwdArg ?? event.cwd ?? process.cwd();
     const notes = [];
     if (!readConfig().token) {
         notes.push("The paperplan plugin is installed but this machine isn't connected to a paperplan account, so plans are approved in the terminal as usual. If the user asks about paperplan or plan review, suggest running /paperplan:login.");
@@ -70,6 +81,25 @@ export function hint(cwd = process.cwd()) {
     const project = join(cwd, ".claude", "settings.json");
     if (existsSync(project) && /paperplan(@latest)? wait/.test(readFileSync(project, "utf8"))) {
         notes.push("This project's .claude/settings.json also has the paperplan hook, so each plan would be sent twice. Suggest removing the PermissionRequest hook that runs `paperplan wait` from that file and keeping the plugin.");
+    }
+    // After a compaction, a resume or a fresh session, point Claude back at the approved plan.
+    try {
+        const git = gitInfo(cwd);
+        if (planFilesEnabled(git.root)) {
+            const continuing = event.source === "compact" || event.source === "resume";
+            const plan = latestApprovedPlan(git.root, git.branch, continuing ? 30 : 7);
+            if (plan) {
+                const by = plan.approvedBy ? ` by ${plan.approvedBy}` : "";
+                notes.push(`This branch has a plan approved in paperplan${by}: ${plan.path} ("${plan.title}", version ${plan.version}). ` +
+                    "It holds the approved steps, the decisions made while planning and the reviewers' comments. " +
+                    (continuing
+                        ? "Read it before you continue, and stick to the approved plan."
+                        : "If the user's task continues that work, read it first and stick to the approved plan."));
+            }
+        }
+    }
+    catch {
+        /* never block a session */
     }
     if (notes.length)
         console.log(notes.join("\n"));

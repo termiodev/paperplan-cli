@@ -30,6 +30,22 @@
           }
         ]
       }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "AskUserQuestion",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/cli/index.js",
+              "record"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
     ]
   }
 }
