@@ -1,4 +1,5 @@
 import { readStdin } from "./stdin.js";
+import { closeAbandoned } from "./terminal.js";
 import { gitInfo } from "./git.js";
 import { latestApprovedPlan, planFilesEnabled } from "./planfile.js";
 import { api, ApiError } from "./api.js";
@@ -81,6 +82,15 @@ export async function hint(cwdArg) {
     const project = join(cwd, ".claude", "settings.json");
     if (existsSync(project) && /paperplan(@latest)? wait/.test(readFileSync(project, "utf8"))) {
         notes.push("This project's .claude/settings.json also has the paperplan hook, so each plan would be sent twice. Suggest removing the PermissionRequest hook that runs `paperplan wait` from that file and keeping the plugin.");
+    }
+    // Plans left waiting by a session that is gone stop waiting in the inbox.
+    if (readConfig().token) {
+        try {
+            await closeAbandoned();
+        }
+        catch {
+            /* never block a session */
+        }
     }
     // After a compaction, a resume or a fresh session, point Claude back at the approved plan.
     try {

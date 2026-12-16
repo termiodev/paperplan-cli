@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "paperplan",
   "display_name": "paperplan",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Send your coding agent's plan to your team for approval and wait for their decision.",
   "long_description": "paperplan gives any MCP agent a review step. The agent calls submit_plan with its implementation plan, your team reviews it in Slack, email or the web, and check_review returns the decision with any comments. Requested changes come back as feedback so the agent can revise and submit again.",
   "author": {

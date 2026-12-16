@@ -60,6 +60,10 @@ The same instruction ships as a portable skill in `skills/plan-review/`, for age
 
 The agent calls `submit_plan` with its plan, then `check_review` until the team decides. Run `npx paperplan login` on the machine first, or set `PAPERPLAN_TOKEN`.
 
+## Approving at the keyboard
+
+Claude Code shows its own approval prompt while paperplan waits. If you answer it there first, the plugin records that in paperplan (approved or not approved in the terminal, by you) and the plan leaves the inbox. A team can require a teammate's approval instead, in Settings: then Claude can't edit files until a teammate approves the plan in paperplan.
+
 ## The plan stays in your repo
 
 When a plan is approved or changes are requested, the Claude Code plugin writes it to `.paperplan/plans/` as plain Markdown: the plan, who approved it and when, the review comments, and the answers you gave to Claude's questions while it planned. Commit it with the branch, read it with `git diff`, and hand it to a fresh session. After a compaction, or in a new session on the same branch, the plugin points Claude back to the approved plan.

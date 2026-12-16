@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { readStdin } from "./stdin.js";
+import { clearWaiting, saveWaiting } from "./terminal.js";
 import { api, ApiError } from "./api.js";
 import { readConfig } from "./config.js";
 import { gitInfo } from "./git.js";
@@ -81,6 +82,29 @@ export async function wait() {
         log(`could not reach ${config.server} (${err.message}). Falling back to the terminal prompt.`);
         return;
     }
+    // Remember the wait, so the plugin can tell paperplan if the plan is answered at the keyboard instead.
+    const session = input.session_id;
+    if (session) {
+        try {
+            saveWaiting({
+                session,
+                id: created.id,
+                version: created.version,
+                url: created.url,
+                pid: process.pid,
+                terminalApproval: created.terminal_approval !== false,
+                root: git.root,
+                plan: clean.text,
+                branch: git.branch,
+                repo: git.repo,
+                started: new Date().toISOString(),
+            });
+        }
+        catch {
+            /* only used to tidy up afterwards */
+        }
+    }
+    const done = () => clearWaiting(session);
     log(`plan sent for review: ${created.url}${clean.count ? ` (${clean.count} secret-looking values removed)` : ""}`);
     let failures = 0;
     while (true) {
@@ -92,12 +116,14 @@ export async function wait() {
         catch (err) {
             if (err instanceof ApiError && (err.status === 401 || err.status === 403 || err.status === 404)) {
                 log(`review stopped (${err.message}). Falling back to the terminal prompt.`);
+                done();
                 return;
             }
             failures++;
             // About ten minutes of continuous network failure: give control back to the terminal.
             if (failures > 40) {
                 log("lost contact with paperplan. Falling back to the terminal prompt.");
+                done();
                 return;
             }
             await sleep(15_000);
@@ -105,17 +131,21 @@ export async function wait() {
         }
         if (res.status === "pending")
             continue;
-        if (res.status === "superseded")
+        if (res.status === "superseded") {
+            done();
             return;
+        }
         if (res.status === "approved") {
             log(`approved${res.reviewer ? ` by ${res.reviewer}` : ""}.`);
             keep({ status: "approved", reviewer: res.reviewer ?? null, message: res.message ?? null });
+            done();
             process.stdout.write(claudeAllow(input.tool_input ?? {}) + "\n");
             return;
         }
         if (res.status === "changes_requested") {
             log(`changes requested${res.reviewer ? ` by ${res.reviewer}` : ""}. Sending the feedback to the agent.`);
             keep({ status: "changes_requested", reviewer: res.reviewer ?? null, message: res.message ?? null, comments: res.comments ?? [] });
+            done();
             process.stdout.write(claudeDeny(res, created.url) + "\n");
             return;
         }

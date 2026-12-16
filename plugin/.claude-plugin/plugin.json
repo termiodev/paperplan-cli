@@ -1,7 +1,7 @@
 {
   "name": "paperplan",
   "displayName": "paperplan",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Send each plan from plan mode to your team in Slack, email or the web. Claude waits until a teammate approves, and requested changes come back as feedback.",
   "author": {
     "name": "paperplan",
